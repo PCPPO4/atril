@@ -1,0 +1,2 @@
+import { chromium } from 'playwright'; import fs from 'node:fs'; const b = await chromium.launch({ channel: 'chrome' }); const svg = fs.readFileSync('public/icono.svg', 'utf8');
+for (const n of [180, 192, 512]) { const p = await b.newPage({ viewport: { width: n, height: n } }); await p.setContent(`<style>body{margin:0}svg{width:${n}px;height:${n}px;display:block}</style>` + svg); await p.screenshot({ path: `public/icono-${n}.png` }); } await b.close();

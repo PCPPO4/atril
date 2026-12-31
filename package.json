@@ -1,0 +1,43 @@
+{
+  "name": "piano-atril",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "ipad": "npm run build && node tools/servir.mjs",
+    "publicar": "npm test && npm run build && node tools/publicar.mjs",
+    "servir": "node tools/servir.mjs",
+    "medir": "tsx tools/medir-detector.ts",
+    "catalogo": "tsx tools/catalogo.ts"
+  },
+  "dependencies": {
+    "@fontsource/atkinson-hyperlegible": "^6.0.1",
+    "@fontsource/old-standard-tt": "^6.0.2",
+    "fflate": "^0.8.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vexflow": "^4.2.5"
+  },
+  "devDependencies": {
+    "@audio-samples/piano-mp3-velocity8": "^1.0.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "happy-dom": "^21.0.4",
+    "mpg123-decoder": "^1.0.3",
+    "playwright": "^1.66.1",
+    "qrcode": "^1.5.4",
+    "selfsigned": "^5.5.0",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}

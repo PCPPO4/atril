@@ -1,0 +1,19 @@
+// Vistas de práctica A–D sobre una pieza a dos manos, y (en 'xml') importar MusicXML y transponer.
+import { open, URL0, SHOT } from './e2e-base';
+const [eng = 'chrome', w = '1180', h = '820', tag = 'v', dark = '', xml = ''] = process.argv.slice(2), { b, p, errs } = await open(eng as any, { width: +w, height: +h }, { dark: dark === 'dark' });
+await p.goto(URL0); await p.getByRole('button', { name: 'Seguir' }).click(); await p.getByRole('button', { name: 'Lo haré más tarde' }).click(); await p.getByRole('button', { name: /ver canciones/ }).click();
+for (const v of ['A', 'B', 'C', 'D']) {
+  await p.goto(URL0 + '#/ajustes'); await p.getByLabel('Vista', { exact: true }).selectOption(v);
+  await p.goto(URL0 + '#/cancion/greensleeves'); await p.getByRole('radio', { name: /Original/ }).first().click(); await p.getByRole('button', { name: /^Practicar$|^Empezar$|^Tocar$/ }).first().click(); await p.waitForTimeout(500);
+  const s = p.getByRole('button', { name: /Sin micrófono/ }); if (await s.count()) await s.click(); await p.waitForTimeout(700);
+  await p.evaluate(async () => { const e = (window as any).__motor; let t = 0; const k = e.tick.bind(e); e.tick = (x: number) => { t = x; return k(x); }; await new Promise(r => setTimeout(r, 150)); for (let i = 0; i < 12 && e.running; i++) { for (const m of e.expected()) e.note(m, t); await new Promise(r => setTimeout(r, 300)); } }); await p.waitForTimeout(700); await p.screenshot({ path: `${SHOT}/${tag}-vista${v}.png` });
+}
+if (xml) {
+  const nt = (s: string, o: number, st: number, v = 1) => `<note><pitch><step>${s}</step><octave>${o}</octave></pitch><duration>1</duration><voice>${v}</voice><type>quarter</type><staff>${st}</staff></note>`;
+  const m = (i: number) => `<measure number="${i}">${i === 1 ? '<attributes><divisions>1</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes>' : ''}${['C', 'E', 'G', 'E'].map(s => nt(s, 5, 1)).join('')}<backup><duration>4</duration></backup>${['C', 'G', 'C', 'G'].map(s => nt(s, 3, 2, 2)).join('')}</measure>`;
+  const x = `<?xml version="1.0"?><score-partwise version="3.1"><work><work-title>Prueba XML</work-title></work><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1">${[1, 2, 3, 4].map(m).join('')}</part></score-partwise>`;
+  await p.goto(URL0 + '#/importar'); await p.locator('input[type=file]').first().setInputFiles({ name: 'p.musicxml', mimeType: 'application/xml', buffer: Buffer.from(x) }); await p.waitForTimeout(700); await p.screenshot({ path: `${SHOT}/${tag}-xml.png` });
+  await p.getByRole('button', { name: /Guardar|Importar|Añadir/ }).last().click(); await p.waitForTimeout(700); console.log('ficha:', await p.locator('.tapa .tit').first().innerText()); await p.getByRole('radio', { name: /Original/ }).first().click(); const up = p.getByRole('button', { name: 'Subir un semitono' }); await up.click(); await up.click(); await p.waitForTimeout(400); await p.screenshot({ path: `${SHOT}/${tag}-trans.png`, fullPage: true });
+  await p.getByRole('button', { name: /^Practicar$|^Empezar$|^Tocar$/ }).first().click(); await p.waitForTimeout(400); const s = p.getByRole('button', { name: /Sin micrófono/ }); if (await s.count()) await s.click(); await p.waitForTimeout(500); console.log('manos', await p.getByRole('radio', { checked: true }).allInnerTexts(), 'partitura:', await p.evaluate(() => { const e = (window as any).__motor; return e?.steps?.[0]?.notes?.map((n: any) => [n.m, n.h]); }), 'primeras notas con +2 (esperado 50,74):', await p.evaluate(() => (window as any).__motor?.expected()));
+}
+console.log(tag, 'errores', errs); await b.close();
